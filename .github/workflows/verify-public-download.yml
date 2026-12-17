@@ -1,0 +1,17 @@
+name: Verify public file download
+on:
+  push:
+    paths:
+      - .github/workflows/verify-public-download.yml
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download shared test file from Render
+        run: |
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 5 --max-time 180 \
+            --output downloaded.txt \
+            'https://go-file-share-hprl.onrender.com/f/cf64ea6b56d96413cc9ad18643d27ff9.txt'
+          printf '%s  %s\n' '6879E0D0E0133B322B9A2FEBCBC114559780077403F672616F8B025035CB34C8' downloaded.txt | sha256sum --check
+          echo 'Public download from GitHub-hosted runner succeeded.'
